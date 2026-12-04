@@ -240,6 +240,9 @@ function configSummary(job: Job): string {
     (job.benchmarkQueries?.length
       ? ` Queries: ${formatConfigs(job.benchmarkQueries)}.`
       : "") +
+    (job.sharedConfigs?.length
+      ? ` Shared configs: ${formatConfigs(job.sharedConfigs)}.`
+      : "") +
     (job.headConfigs?.length
       ? ` PR-head configs: ${formatConfigs(job.headConfigs)}.`
       : "")
@@ -247,9 +250,14 @@ function configSummary(job: Job): string {
 }
 
 function configDetails(job: Job): string {
-  return job.headConfigs?.length
-    ? `\n\n**PR-head configs:** ${formatConfigs(job.headConfigs)}`
-    : "";
+  return (
+    (job.sharedConfigs?.length
+      ? `\n\n**Shared configs:** ${formatConfigs(job.sharedConfigs)}`
+      : "") +
+    (job.headConfigs?.length
+      ? `\n\n**PR-head configs:** ${formatConfigs(job.headConfigs)}`
+      : "")
+  );
 }
 
 function formatConfigs(configs: readonly string[]): string {

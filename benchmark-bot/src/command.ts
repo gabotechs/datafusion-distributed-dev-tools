@@ -11,6 +11,7 @@ export interface BenchmarkRequest {
   iterations: number;
   base?: "main";
   configs?: string[];
+  sharedConfigs?: string[];
   queries?: string[];
 }
 
@@ -67,7 +68,7 @@ export const DEFAULT_BENCHMARK_NODE_COUNT = 12;
 export const DEFAULT_BENCHMARK_ITERATIONS = 5;
 
 const USAGE =
-  "Expected `benchmarks run <dataset>... [--instance-type <type>] [--nodes <count>] [--iterations <count>] [--base main] [-q/--query <id>]... [-c/--config <key=value>]...`.";
+  "Expected `benchmarks run <dataset>... [--instance-type <type>] [--nodes <count>] [--iterations <count>] [--base main] [-q/--query <id>]... [-c/--config <key=value>]... [--shared-config <key=value>]...`.";
 
 // Only checks dataset path syntax and resolves legacy aliases; the caller checks each
 // resolved dataset against the foundation's dataset bucket (see dataset-availability.ts).
@@ -111,12 +112,17 @@ export function parseComment(body: string): ParseResult {
   }
   const options = new Map<string, string>();
   const configs: string[] = [];
+  const sharedConfigs: string[] = [];
   const configNames = new Set<string>();
   const queries: string[] = [];
   for (let index = 0; index < optionWords.length; index += 2) {
     const option = optionWords[index]!;
     const value = optionWords[index + 1]!;
-    if (option === "-c" || option === "--config") {
+    if (
+      option === "-c" ||
+      option === "--config" ||
+      option === "--shared-config"
+    ) {
       const match = CONFIG.exec(value);
       if (!match) {
         return {
@@ -132,7 +138,11 @@ export function parseComment(body: string): ParseResult {
         };
       }
       configNames.add(name);
-      configs.push(value);
+      if (option === "--shared-config") {
+        sharedConfigs.push(value);
+      } else {
+        configs.push(value);
+      }
       continue;
     }
     if (option === "-q" || option === "--query" || option === "--queries") {
@@ -218,6 +228,7 @@ export function parseComment(body: string): ParseResult {
       iterations,
       ...(base === "main" ? { base } : {}),
       ...(configs.length === 0 ? {} : { configs }),
+      ...(sharedConfigs.length === 0 ? {} : { sharedConfigs }),
       ...(queries.length === 0 ? {} : { queries }),
     },
   };

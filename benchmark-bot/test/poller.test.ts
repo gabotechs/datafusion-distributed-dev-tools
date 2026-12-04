@@ -262,7 +262,7 @@ test("includes usage instructions when rejecting an invalid command", async () =
 test("snapshots main and saves the requested iteration count", async () => {
   const database = new JobDatabase(":memory:");
   const request = comment(1, "maintainer");
-  request.body = `benchmarks run ${CLICKBENCH} --base main --iterations 20 --config distributed.collect_dynamic_filters=false`;
+  request.body = `benchmarks run ${CLICKBENCH} --base main --iterations 20 --shared-config datafusion.execution.target_partitions=128 --config distributed.collect_dynamic_filters=false`;
   const branchRequests: [string, string][] = [];
   const posted: string[] = [];
   const github = {
@@ -303,6 +303,9 @@ test("snapshots main and saves the requested iteration count", async () => {
     assert.match(posted[0]!, /`--iterations <count>`/);
     assert.deepEqual(queued?.headConfigs, [
       "distributed.collect_dynamic_filters=false",
+    ]);
+    assert.deepEqual(queued?.sharedConfigs, [
+      "datafusion.execution.target_partitions=128",
     ]);
   } finally {
     database.close();

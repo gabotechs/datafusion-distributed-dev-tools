@@ -68,6 +68,12 @@ head only; the comparison base keeps its defaults:
 benchmarks run tpch_parquet/scale_factor=1/max_file_size=134217728/dictionary=pages/sorted=false --base main -c distributed.collect_dynamic_filters=false
 ```
 
+Use `--shared-config <key=value>` to apply a setting to both the comparison base and PR head:
+
+```text
+benchmarks run tpch_parquet/scale_factor=100/max_file_size=134217728/dictionary=pages/sorted=false --shared-config datafusion.execution.target_partitions=128
+```
+
 ## Architecture
 
 - A persistent EC2 controller serializes jobs and keeps its Git mirror, Cargo

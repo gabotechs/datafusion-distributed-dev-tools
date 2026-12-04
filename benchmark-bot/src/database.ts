@@ -18,6 +18,7 @@ export interface NewJob {
   benchmarkInstanceType: string;
   benchmarkNodeCount: number;
   benchmarkIterations: number;
+  sharedConfigs?: string[];
   headConfigs?: string[];
   benchmarkQueries?: string[];
   baseKind: BaseKind;
@@ -171,9 +172,9 @@ export class JobDatabase {
              comment_id, repository, pull_request_number, pull_request_url,
              requested_by, datasets_json,
              benchmark_instance_type, benchmark_node_count, benchmark_iterations,
-             head_configs_json, benchmark_queries_json,
+             shared_configs_json, head_configs_json, benchmark_queries_json,
              base_kind, base_sha, head_sha, status, created_at, updated_at
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
         )
         .run(
           job.commentId,
@@ -185,6 +186,7 @@ export class JobDatabase {
           job.benchmarkInstanceType,
           job.benchmarkNodeCount,
           job.benchmarkIterations,
+          JSON.stringify(job.sharedConfigs ?? []),
           JSON.stringify(job.headConfigs ?? []),
           JSON.stringify(job.benchmarkQueries ?? []),
           job.baseKind,
@@ -451,6 +453,7 @@ function jobFromRow(row: Record<string, unknown>): Job {
     benchmarkInstanceType: String(row.benchmark_instance_type),
     benchmarkNodeCount: Number(row.benchmark_node_count),
     benchmarkIterations: Number(row.benchmark_iterations),
+    ...parseSharedConfigs(row.shared_configs_json),
     ...parseHeadConfigs(row.head_configs_json),
     ...parseBenchmarkQueries(row.benchmark_queries_json),
     baseKind: String(row.base_kind) as BaseKind,
@@ -462,6 +465,11 @@ function jobFromRow(row: Record<string, unknown>): Job {
     updatedAt: String(row.updated_at),
     attemptCount: Number(row.attempt_count),
   };
+}
+
+function parseSharedConfigs(value: unknown): { sharedConfigs?: string[] } {
+  const sharedConfigs = parseStringArray(value, "shared configs");
+  return sharedConfigs.length === 0 ? {} : { sharedConfigs };
 }
 
 function parseHeadConfigs(value: unknown): { headConfigs?: string[] } {

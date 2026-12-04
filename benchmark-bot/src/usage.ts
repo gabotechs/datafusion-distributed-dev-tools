@@ -25,7 +25,7 @@ export function renderUsage(): string {
 
 Post a comment whose first non-empty line is:
 
-\`benchmarks run <dataset>... [--instance-type <type>] [--nodes <count>] [--iterations <count>] [--base main] [-q/--query <id>]... [-c/--config <key=value>]...\`
+\`benchmarks run <dataset>... [--instance-type <type>] [--nodes <count>] [--iterations <count>] [--base main] [-q/--query <id>]... [-c/--config <key=value>]... [--shared-config <key=value>]...\`
 
 For example:
 
@@ -41,6 +41,7 @@ Request one or more datasets, without duplicates. The bot checks each one agains
 | \`--base main\` | PR base | Compare against a snapshot of \`main\`; no other explicit base is supported. |
 | \`-q/--query <id>\` | all queries | Run only this query ID, such as \`q1\`, for both revisions. Repeat or comma-separate to select several; every requested dataset must contain each one. |
 | \`-c/--config <key=value>\` | none | Apply a safe DataFusion session setting to the PR head only. Repeat for distinct keys; spaces and shell syntax are not supported. |
+| \`--shared-config <key=value>\` | none | Apply a safe DataFusion session setting to both the base and PR head. Repeat for distinct keys; spaces and shell syntax are not supported. |
 
 **Supported instances and per-worker limits:**
 

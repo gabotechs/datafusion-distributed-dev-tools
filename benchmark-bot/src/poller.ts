@@ -159,6 +159,9 @@ export class CommentPoller {
         benchmarkInstanceType: parsed.request.instanceType,
         benchmarkNodeCount: parsed.request.nodeCount,
         benchmarkIterations: parsed.request.iterations,
+        ...(parsed.request.sharedConfigs
+          ? { sharedConfigs: parsed.request.sharedConfigs }
+          : {}),
         ...(parsed.request.configs
           ? { headConfigs: parsed.request.configs }
           : {}),

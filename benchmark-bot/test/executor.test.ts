@@ -123,7 +123,14 @@ test("checks out and deploys base then head through the shared harness", async (
       ...JOB,
       datasets,
       benchmarkIterations: 20,
-      headConfigs: ["distributed.collect_dynamic_filters=false"],
+      sharedConfigs: [
+        "datafusion.execution.target_partitions=128",
+        "datafusion.execution.batch_size=8192",
+      ],
+      headConfigs: [
+        "distributed.collect_dynamic_filters=false",
+        "distributed.max_tasks_per_stage=8",
+      ],
       benchmarkQueries: ["q1", "q8"],
     },
     async ({ step, totalSteps, message }) => {
@@ -160,13 +167,13 @@ test("checks out and deploys base then head through the shared harness", async (
     "prepare-dataset:tpch/sf1",
     "prepare-dataset:tpch/sf10",
     "deploy:m5.2xlarge:12",
-    "run:tpch/sf1:datafusion-benchmark-base:20::q1,q8",
-    "run:tpch/sf10:datafusion-benchmark-base:20::q1,q8",
+    "run:tpch/sf1:datafusion-benchmark-base:20:datafusion.execution.target_partitions=128,datafusion.execution.batch_size=8192:q1,q8",
+    "run:tpch/sf10:datafusion-benchmark-base:20:datafusion.execution.target_partitions=128,datafusion.execution.batch_size=8192:q1,q8",
     "checkout:b",
     "deploy:m5.2xlarge:12",
-    "run:tpch/sf1:datafusion-benchmark-head:20:distributed.collect_dynamic_filters=false:q1,q8",
+    "run:tpch/sf1:datafusion-benchmark-head:20:datafusion.execution.target_partitions=128,datafusion.execution.batch_size=8192,distributed.collect_dynamic_filters=false,distributed.max_tasks_per_stage=8:q1,q8",
     "compare:tpch/sf1",
-    "run:tpch/sf10:datafusion-benchmark-head:20:distributed.collect_dynamic_filters=false:q1,q8",
+    "run:tpch/sf10:datafusion-benchmark-head:20:datafusion.execution.target_partitions=128,datafusion.execution.batch_size=8192,distributed.collect_dynamic_filters=false,distributed.max_tasks_per_stage=8:q1,q8",
     "compare:tpch/sf10",
     "cleanup-deployment",
   ]);

@@ -59,6 +59,7 @@ test("reports a completed comparison and consumes the job", async () => {
   try {
     const jobId = database.enqueue({
       ...JOB,
+      sharedConfigs: ["datafusion.execution.target_partitions=128"],
       headConfigs: ["distributed.collect_dynamic_filters=false"],
     })!;
     database.setStatusCommentId(jobId, 77);
@@ -85,6 +86,10 @@ test("reports a completed comparison and consumes the job", async () => {
     assert.match(
       comments[0]!,
       /PR-head configs: `distributed\.collect_dynamic_filters=false`/,
+    );
+    assert.match(
+      comments[0]!,
+      /Shared configs: `datafusion\.execution\.target_partitions=128`/,
     );
     assert.match(comments[1]!, /Progress 3\/10/);
     assert.match(comments[1]!, /Deploying the base revision/);
@@ -125,6 +130,10 @@ test("reports a completed comparison and consumes the job", async () => {
     assert.match(
       comments[2]!,
       /\*\*PR-head configs:\*\* `distributed\.collect_dynamic_filters=false`/,
+    );
+    assert.match(
+      comments[2]!,
+      /\*\*Shared configs:\*\* `datafusion\.execution\.target_partitions=128`/,
     );
     assert.match(comments[2]!, /Build and deployment \| 2m 2s \| 2m 5s/);
     assert.match(comments[2]!, /Benchmark `tpch\/sf100` \| 30s \| 31s/);

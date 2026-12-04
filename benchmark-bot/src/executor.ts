@@ -121,6 +121,7 @@ export class BenchmarkExecutor {
         reportProgress,
         "datafusion-benchmark-base",
         job.benchmarkIterations,
+        job.sharedConfigs,
         job.benchmarkQueries,
       );
 
@@ -184,13 +185,20 @@ export class BenchmarkExecutor {
     reportProgress: (message: string) => Promise<void>,
     resultName: string,
     iterations: number,
+    configs: readonly string[] = [],
     queries: readonly string[] = [],
   ): Promise<BenchmarkTiming[]> {
     const timings: BenchmarkTiming[] = [];
     for (const [index, dataset] of datasets.entries()) {
       await reportProgress(progressMessages[index]!);
       const started = performance.now();
-      await this.runBenchmark(dataset, resultName, iterations, [], queries);
+      await this.runBenchmark(
+        dataset,
+        resultName,
+        iterations,
+        configs,
+        queries,
+      );
       timings.push({ dataset, durationMs: performance.now() - started });
     }
     return timings;
@@ -210,7 +218,7 @@ export class BenchmarkExecutor {
         dataset,
         "datafusion-benchmark-head",
         job.benchmarkIterations,
-        job.headConfigs,
+        [...(job.sharedConfigs ?? []), ...(job.headConfigs ?? [])],
         job.benchmarkQueries,
       );
       timings.push({ dataset, durationMs: performance.now() - started });
