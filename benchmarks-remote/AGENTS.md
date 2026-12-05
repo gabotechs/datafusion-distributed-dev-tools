@@ -27,6 +27,9 @@ Use the matching scoped skill before operating live infrastructure:
   publish, deploy, inspect, diagnose, and explicitly destroy engines.
 - [remote-benchmark-run](./.agents/skills/remote-benchmark-run/SKILL.md): run
   and assess benchmarks against an existing deployment.
+- [remote-dial9-traces](./.agents/skills/remote-dial9-traces/SKILL.md): locate,
+  download, and analyze dial9 Tokio runtime traces uploaded to S3 by remote
+  DataFusion workers.
 
 Use the caller's AWS configuration. Do not commit account IDs, profile names,
 credentials, generated Pulumi outputs, kubeconfig, or runtime artifact metadata.

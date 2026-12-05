@@ -31,12 +31,21 @@ export function publishDatafusion(env: Environment): string {
   const source = path.resolve(
     value(env.flags, "source-root", DEFAULT_DATAFUSION_DISTRIBUTED_ROOT),
   );
-  const target = path.resolve(
-    value(env.flags, "target-dir", path.join(source, "target")),
-  );
   const wrapper = env.flags["build-wrapper"];
+  const target = path.resolve(
+    value(
+      env.flags,
+      "target-dir",
+      path.join(
+        source,
+        typeof wrapper === "string" ? "target" : "target/dial9",
+      ),
+    ),
+  );
+  let profile = "release";
   if (typeof wrapper === "string") command("sudo", [wrapper], { stderr: true });
   else {
+    profile = "profiling";
     const manifests = [
       "datafusion/distributed-remote-worker/Cargo.toml",
       "benchmarks/remote-worker/Cargo.toml",
@@ -56,7 +65,8 @@ export function publishDatafusion(env: Environment): string {
         manifest,
         "--package",
         "datafusion-distributed-remote-worker",
-        "--release",
+        "--profile",
+        "profiling",
         "--bin",
         "worker",
         "--target",
@@ -66,6 +76,7 @@ export function publishDatafusion(env: Environment): string {
         stderr: true,
         env: {
           CARGO_TARGET_DIR: target,
+          RUSTFLAGS: "--cfg tokio_unstable -C force-frame-pointers=yes",
           ZIG_GLOBAL_CACHE_DIR:
             process.env.ZIG_GLOBAL_CACHE_DIR ??
             path.join(os.tmpdir(), "datafusion-distributed-zig-global"),
@@ -78,7 +89,7 @@ export function publishDatafusion(env: Environment): string {
   }
   return publishBinary(
     env,
-    path.join(target, "x86_64-unknown-linux-gnu/release/worker"),
+    path.join(target, `x86_64-unknown-linux-gnu/${profile}/worker`),
     value(env.flags, "artifact-bucket", env.output("datasetBucketName")),
     value(env.flags, "artifact-prefix", ".benchmark-artifacts/datafusion"),
   );

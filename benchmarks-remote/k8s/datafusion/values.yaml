@@ -6,3 +6,7 @@ worker:
   artifactImage: public.ecr.aws/aws-cli/aws-cli:2.27.49
   runtimeImage: public.ecr.aws/amazonlinux/amazonlinux:2023
   datasetBucket: ""
+dial9:
+  s3Bucket: ""
+  s3Prefix: "dial9-traces"
+  rotationSecs: "30"

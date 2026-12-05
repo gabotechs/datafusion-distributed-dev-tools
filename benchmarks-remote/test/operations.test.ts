@@ -149,11 +149,11 @@ for (const manifests of [
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, "[package]\n");
       }
-      fs.mkdirSync(path.join(target, "x86_64-unknown-linux-gnu/release"), {
+      fs.mkdirSync(path.join(target, "x86_64-unknown-linux-gnu/profiling"), {
         recursive: true,
       });
       fs.writeFileSync(
-        path.join(target, "x86_64-unknown-linux-gnu/release/worker"),
+        path.join(target, "x86_64-unknown-linux-gnu/profiling/worker"),
         "binary",
       );
       const result = f.run("publish-datafusion", [
@@ -178,7 +178,8 @@ for (const manifests of [
         path.join(source, manifests[0]!),
         "--package",
         "datafusion-distributed-remote-worker",
-        "--release",
+        "--profile",
+        "profiling",
         "--bin",
         "worker",
         "--target",
@@ -189,7 +190,7 @@ for (const manifests of [
         .find((call) => call.program === "aws" && call.args.includes("cp"))!;
       assert.ok(
         upload.args.includes(
-          path.join(target, "x86_64-unknown-linux-gnu/release/worker"),
+          path.join(target, "x86_64-unknown-linux-gnu/profiling/worker"),
         ),
       );
     } finally {

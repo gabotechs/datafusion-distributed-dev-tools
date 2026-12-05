@@ -13,6 +13,7 @@ export interface FoundationOutputs {
   region: string;
   datasetBucketName: pulumi.Output<string>;
   resultsBucketName: pulumi.Output<string>;
+  tracesBucketName: pulumi.Output<string>;
   repositoryUrls: Record<string, pulumi.Output<string>>;
   imageBuilderProjectName: pulumi.Output<string>;
   benchmarkInstanceType: string;
@@ -33,6 +34,7 @@ export function createFoundation(config: FoundationConfig): FoundationOutputs {
     region: config.region,
     datasetBucketName: storage.datasetBucket.bucket,
     resultsBucketName: storage.resultsBucket.bucket,
+    tracesBucketName: storage.tracesBucket.bucket,
     repositoryUrls: Object.fromEntries(
       Object.entries(repositories).map(([name, repository]) => [
         name,

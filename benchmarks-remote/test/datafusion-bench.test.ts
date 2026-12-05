@@ -116,9 +116,6 @@ test("registers Iceberg metadata and Parquet directories with the worker", async
         count: 0,
         plan: "",
         elapsed_ms: 0,
-        tasks: 0,
-        stats_q_error_p50: null,
-        stats_q_error_p95: null,
       }),
     );
   });

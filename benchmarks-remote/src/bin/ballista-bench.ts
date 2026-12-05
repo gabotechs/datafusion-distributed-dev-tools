@@ -38,7 +38,6 @@ export class BallistaRunner implements BenchmarkRunner {
       rowCount: response.count,
       plan: response.plan,
       elapsed: response.elapsed_ms,
-      tasks: 0,
     };
   }
 

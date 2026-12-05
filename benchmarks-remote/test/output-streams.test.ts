@@ -36,7 +36,6 @@ class FakeRunner implements BenchmarkRunner {
       plan: `plan-${this.calls}`,
       ...(this.planDumps ? { planDump: `dump-${this.calls}` } : {}),
       rowCount: 1,
-      tasks: 1,
     };
   }
 }
