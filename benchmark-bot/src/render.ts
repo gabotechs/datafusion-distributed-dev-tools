@@ -155,11 +155,6 @@ function renderComparisonBlock(block: string, blockLimit: number): string {
   }
 
   const summaryIndexes = new Set([0, totalIndex]);
-  for (const [index, line] of lines.entries()) {
-    if (line.trimStart().startsWith("TASKS:")) {
-      summaryIndexes.add(index);
-    }
-  }
   const summary = lines
     .filter((_line, index) => summaryIndexes.has(index))
     .map((line) => line.trimStart())

@@ -43,7 +43,6 @@ const COMPARISON = `=== Comparing tpch/sf1 results 'base' [prev] with 'head' [ne
       q2: prev= 200 ms, new= 150 ms, diff=1.33 faster ✔
 q3: Previously succeeded, but now failed ❌: Execution failed: <worker> & Broken pipe
 q4: Previously failed, and now also failed ❌: Connection refused
-   TASKS: prev=20.0, new=18.0, diff=2.0 fewer (10.0%) (sum of per-query averages)
    TOTAL: prev=300 ms, new=270 ms, diff=1.11 faster ✅`;
 
 test("reports a completed comparison and consumes the job", async () => {
@@ -98,8 +97,7 @@ test("reports a completed comparison and consumes the job", async () => {
       1,
     );
     assert.match(comments[2]!, /TOTAL: prev=300 ms, new=270 ms/);
-    assert.match(comments[2]!, /TASKS: prev=20\.0, new=18\.0/);
-    assert.match(comments[2]!, /TASKS:.*TOTAL:.*<\/pre>\s*<details>/s);
+    assert.match(comments[2]!, /TOTAL:.*<\/pre>\s*<details>/s);
     assert.match(comments[2]!, /Show full query output/);
     assert.match(
       comments[2]!,
