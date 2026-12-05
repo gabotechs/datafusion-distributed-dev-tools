@@ -212,6 +212,13 @@ distributed.broadcast_joins: true
 `distributed.collect_metrics: false` to turn them off. Unknown keys fail the
 run.
 
+Config options are applied with `SET` statements on the worker's session, which
+is shared for the worker's whole lifetime, and nothing resets them between runs.
+An option set by one run stays in effect for every later run on that worker
+until another run sets it again or the deployment restarts. When comparing
+configurations, pass every option that differs between runs explicitly to each
+run (e.g. `-c some.option=default-value` for the baseline), never by omission.
+
 Progress, plans and comparisons go to stderr. `-d`/`--debug` runs the warmup
 and then a single measured iteration (unless `--iterations` is given), printing
 each measured iteration's plan dump as one line on stdout for `dfd plan`:

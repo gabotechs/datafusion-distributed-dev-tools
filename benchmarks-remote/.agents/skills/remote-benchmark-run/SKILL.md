@@ -42,6 +42,8 @@ npm run datafusion-bench -- <dataset> -q q3 -d | dfd plan
 
 Pass DataFusion config options only to `datafusion-bench`: they come from a local, gitignored `.df-bench.yaml` in the directory `npm run` is invoked from (or `--config-path <file>`), overridden by repeated `-c key=value` flags, e.g. `-c distributed.dynamic_task_count=true`. Inspect `npm run datafusion-bench -- --help` and `src/bin/datafusion-bench.ts` before changing defaults.
 
+Config options are applied with `SET` on a worker session that lives as long as the worker, and are never reset between runs: an option set by an earlier run (yours or someone else's) stays in effect until it is set again or the deployment restarts. When comparing configurations, pass every option that differs explicitly on each run, including its default value on the baseline side, and confirm from the stored plans that the intended setting took effect.
+
 The TypeScript engine CLI opens `localhost:9000`, runs the local client, and
 cleans up the tunnel on exit. It does not upload results. Abrupt interruption
 may leave the previous completed local results, which is acceptable.
