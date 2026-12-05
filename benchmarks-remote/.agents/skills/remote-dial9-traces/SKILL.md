@@ -44,12 +44,17 @@ aws s3 ls --recursive "s3://$TRACES_BUCKET/dial9-traces/version=1/date=$DATE/ser
 
 - Each worker pod has its own `instance=<pod-name>` partition and rotates every
   30s (`DIAL9_ROTATION_SECS=30`) or on `SIGTERM`/`SIGINT`.
-- Active query segments are typically 1–3 MiB compressed; idle segments are
-  ~100 KiB.
+- Record `date -u +%s` before and after `npm run datafusion-bench` to match the
+  exact `<epoch>-<index>.bin.gz` segments (a full 22-query suite spans multiple
+  30s segments, and `npm run datafusion-deploy` replaces pods with new
+  `instance=` names and reset segment indices).
+- Active query segments are typically 1–5 MiB compressed; idle segments are
+  ~60–110 KiB.
 - Only the coordinator pod that served the HTTP `/` request emits `QueryStart`,
   `QueryPlanCompleted`, and `QueryCompleted` custom events (with `query_id` set
-  by `datafusion-bench`). Match the other 11 worker pods by the same `time=`
-  partition and wall-clock timestamps.
+  by `datafusion-bench`). To align a coordinator query window onto any other
+  worker pod's trace, convert its monotonic timestamps using `clockOffsetNs`:
+  `workerNs = coordNs + (coordTrace.clockOffsetNs - workerTrace.clockOffsetNs)`.
 
 Download and decompress one or more segments to a local directory:
 
@@ -80,10 +85,22 @@ SKILLS="$(dirname "$(cargo metadata --manifest-path "$DFD_ROOT/Cargo.toml" --for
   calibrates long polls against `3× p99` and breaks down on-CPU stacks.
 - `node "$SKILLS/dial9-zoom-window/scripts/zoom.js" "$OUT/trace.bin" <centerMs> [halfMs]` —
   cross-worker poll timeline and per-worker busy %.
-- `parseTrace(path)` in `$SKILLS/dial9-toolkit/scripts/trace_parser.js` —
-  returns a Promise whose `customEvents` array contains `QueryStart`,
-  `QueryPlanCompleted`, and `QueryCompleted` markers (`fields.query_id`,
-  `fields.plan_us`, `fields.elapsed_us`, `fields.row_count`).
+- `parseTrace(filePath)` in `$SKILLS/dial9-toolkit/scripts/trace_parser.js` —
+  async (returns a `Promise`) and takes a file path string (not a `Buffer`).
+  Custom events live in `trace.customEvents` (`QueryStart`,
+  `QueryPlanCompleted`, `QueryCompleted` with `fields.query_id`,
+  `fields.plan_us`, `fields.elapsed_us`, `fields.row_count`). Runtime events
+  live in `trace.events` and use `ev.eventType` (`0 = PollStart`,
+  `1 = PollEnd`, `2 = WorkerPark`, `3 = WorkerUnpark`, exported as
+  `EVENT_TYPES`). CPU samples live in `trace.cpuSamples` (`callchain` of hex
+  addresses), and `trace.callframeSymbols.get(addr)` returns either
+  `{ symbol, location }` or an array of `{ symbol, location }` for inlined
+  frames.
+- When `dial9` shows multi-hundred-ms or multi-second 0% CPU gaps across
+  workers, pair it with `npm run datafusion-bench -- <dataset> -q <id> -d` to
+  inspect per-stage S3 scan metrics (`time_elapsed_opening`,
+  `time_elapsed_scanning_until_data`, `output_rows_skew`) and see what blocked
+  execution.
 
 ## Interactive viewer
 
