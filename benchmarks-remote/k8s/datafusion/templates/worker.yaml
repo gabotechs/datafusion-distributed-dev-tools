@@ -55,6 +55,32 @@ spec:
                   fieldPath: status.podIP
             - name: AWS_REGION
               value: us-east-1
+            {{- if .Values.dial9.s3Bucket }}
+            - name: DIAL9_ENABLED
+              value: "true"
+            - name: DIAL9_TRACE_DIR
+              value: /var/tmp/dial9-traces
+            - name: DIAL9_ROTATION_SECS
+              value: {{ .Values.dial9.rotationSecs | quote }}
+            - name: DIAL9_SERVICE_NAME
+              value: {{ .Values.name | quote }}
+            - name: DIAL9_S3_BUCKET
+              value: {{ .Values.dial9.s3Bucket | quote }}
+            - name: DIAL9_S3_PREFIX
+              value: {{ .Values.dial9.s3Prefix | quote }}
+            - name: DIAL9_PROCESS_RESOURCE_USAGE_ENABLED
+              value: "true"
+            - name: DIAL9_MEMORY_PROFILE_ENABLED
+              value: "true"
+            - name: DIAL9_MEMORY_TRACK_LIVESET
+              value: "false"
+            - name: DIAL9_CPU_PROFILE_ENABLED
+              value: "true"
+            - name: DIAL9_SCHEDULE_PROFILE_ENABLED
+              value: "true"
+            - name: DIAL9_SOCKET_ACCEPT_QUEUES_ENABLED
+              value: "true"
+            {{- end }}
           ports:
             - name: http
               containerPort: 9000

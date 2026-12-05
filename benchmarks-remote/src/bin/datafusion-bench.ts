@@ -54,9 +54,6 @@ const queryResponseSchema = z.object({
   plan: z.string(),
   plan_dump: z.string().optional(),
   elapsed_ms: z.number(),
-  tasks: z.number(),
-  stats_q_error_p50: z.number().nullable(),
-  stats_q_error_p95: z.number().nullable(),
 });
 type QueryResponse = z.infer<typeof queryResponseSchema>;
 
@@ -76,39 +73,38 @@ export class DataFusionRunner implements BenchmarkRunner {
     this.resultName = options.resultName;
   }
 
-  async executeQuery(sql: string): Promise<ExecuteQueryResult> {
+  async executeQuery(
+    sql: string,
+    queryId?: string,
+  ): Promise<ExecuteQueryResult> {
     const viewQuery = splitViewQuery(sql);
     let response: QueryResponse;
     if (viewQuery) {
       const [createView, query, dropView] = viewQuery;
       await this.query(createView);
-      response = await this.query(query);
+      response = await this.query(query, queryId);
       await this.query(dropView);
     } else {
-      response = await this.query(sql);
+      response = await this.query(sql, queryId);
     }
 
     const result: ExecuteQueryResult = {
       rowCount: response.count,
       plan: response.plan,
       elapsed: response.elapsed_ms,
-      tasks: response.tasks,
     };
     if (response.plan_dump !== undefined) {
       result.planDump = response.plan_dump;
     }
-    if (response.stats_q_error_p50 !== null) {
-      result.statsQErrorP50 = response.stats_q_error_p50;
-    }
-    if (response.stats_q_error_p95 !== null) {
-      result.statsQErrorP95 = response.stats_q_error_p95;
-    }
     return result;
   }
 
-  private async query(sql: string): Promise<QueryResponse> {
+  private async query(sql: string, queryId?: string): Promise<QueryResponse> {
     const url = new URL(this.options.url);
     url.searchParams.set("sql", sql);
+    if (queryId !== undefined) {
+      url.searchParams.set("query_id", queryId);
+    }
     const response = await fetch(url);
 
     if (!response.ok) {

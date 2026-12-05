@@ -47,6 +47,9 @@ try {
     "worker.instanceType": env.instance,
     name: env.name,
   };
+  if (typeof env.outputs.tracesBucketName === "string") {
+    settings["dial9.s3Bucket"] = env.outputs.tracesBucketName;
+  }
   if (flags["worker-cpu"]) {
     for (const kind of ["requests", "limits"]) {
       settings[`workerResources.${kind}.cpu`] = value(flags, "worker-cpu");

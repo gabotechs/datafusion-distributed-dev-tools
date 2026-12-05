@@ -84,7 +84,7 @@ test("runs each query until both its iteration and time minimums are met", async
     async executeQuery(): Promise<ExecuteQueryResult> {
       calls += 1;
       elapsedMs += 4_000;
-      return { elapsed: 4_000, plan: "", rowCount: 1, tasks: 1 };
+      return { elapsed: 4_000, plan: "", rowCount: 1 };
     },
   };
 
@@ -129,7 +129,7 @@ test("discovers remote table directories when benchmark data is not stored local
         tables = value;
       },
       async executeQuery(): Promise<ExecuteQueryResult> {
-        return { elapsed: 1, plan: "", rowCount: 1, tasks: 1 };
+        return { elapsed: 1, plan: "", rowCount: 1 };
       },
     };
     await runEngineBenchmark(runner);

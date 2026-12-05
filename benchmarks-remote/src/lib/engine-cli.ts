@@ -385,7 +385,7 @@ export async function runEngineBenchmark(
         if (warmup) {
           console.error(`Warming up query ${id}...`);
           try {
-            await runner.executeQuery(sql);
+            await runner.executeQuery(sql, `${id}-warmup`);
           } catch (error: unknown) {
             result.iterations.push(failedIteration(error));
             console.error(`Query ${id} failed: ${errorMessage(error)}`);
@@ -402,7 +402,7 @@ export async function runEngineBenchmark(
         ) {
           let response;
           try {
-            response = await runner.executeQuery(sql);
+            response = await runner.executeQuery(sql, id);
           } catch (error: unknown) {
             result.iterations.push(failedIteration(error));
             console.error(`Query ${id} failed: ${errorMessage(error)}`);
@@ -425,28 +425,13 @@ export async function runEngineBenchmark(
             elapsed: response.elapsed,
             rowCount: response.rowCount,
             plan: response.plan,
-            tasks: response.tasks,
+            tasks: 0,
           };
-          if (response.statsQErrorP50 !== undefined) {
-            recorded.statsQErrorP50 = response.statsQErrorP50;
-          }
-          if (response.statsQErrorP95 !== undefined) {
-            recorded.statsQErrorP95 = response.statsQErrorP95;
-          }
           result.iterations.push(recorded);
 
-          if (
-            response.statsQErrorP50 !== undefined &&
-            response.statsQErrorP95 !== undefined
-          ) {
-            console.error(
-              `Query ${id} iteration ${iteration} took ${Math.round(response.elapsed)} ms, stats q-error P50 ${response.statsQErrorP50.toFixed(2)}x, P95 ${response.statsQErrorP95.toFixed(2)}x and returned ${response.rowCount} rows`,
-            );
-          } else {
-            console.error(
-              `Query ${id} iteration ${iteration} took ${Math.round(response.elapsed)} ms and returned ${response.rowCount} rows`,
-            );
-          }
+          console.error(
+            `Query ${id} iteration ${iteration} took ${Math.round(response.elapsed)} ms and returned ${response.rowCount} rows`,
+          );
           iteration += 1;
         }
 

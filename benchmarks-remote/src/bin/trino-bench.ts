@@ -801,7 +801,7 @@ export class TrinoRunner implements BenchmarkRunner {
       result = trinoStatementResponseSchema.parse(await pollResponse.json());
     }
 
-    return { rowCount, plan, elapsed, tasks: 0 };
+    return { rowCount, plan, elapsed };
   }
 
   async createTables(tables: TableSpec[]): Promise<void> {

@@ -1,4 +1,5 @@
 import * as aws from "@pulumi/aws";
+import * as pulumi from "@pulumi/pulumi";
 
 import { type FoundationConfig } from "./config";
 import { type BenchmarkStorage } from "./storage";
@@ -29,25 +30,33 @@ export function createIdentity(
 
   new aws.iam.RolePolicy("benchmark-workload-policy", {
     role: workloadRole.id,
-    policy: storage.datasetBucket.arn.apply((datasetArn) =>
-      JSON.stringify({
-        Version: "2012-10-17",
-        Statement: [
-          {
-            Sid: "ListDatasets",
-            Effect: "Allow",
-            Action: ["s3:ListBucket", "s3:GetBucketLocation"],
-            Resource: datasetArn,
-          },
-          {
-            Sid: "ReadDatasets",
-            Effect: "Allow",
-            Action: ["s3:GetObject"],
-            Resource: `${datasetArn}/*`,
-          },
-        ],
-      }),
-    ),
+    policy: pulumi
+      .all([storage.datasetBucket.arn, storage.tracesBucket.arn])
+      .apply(([datasetArn, tracesArn]) =>
+        JSON.stringify({
+          Version: "2012-10-17",
+          Statement: [
+            {
+              Sid: "ListDatasets",
+              Effect: "Allow",
+              Action: ["s3:ListBucket", "s3:GetBucketLocation"],
+              Resource: datasetArn,
+            },
+            {
+              Sid: "ReadDatasets",
+              Effect: "Allow",
+              Action: ["s3:GetObject"],
+              Resource: `${datasetArn}/*`,
+            },
+            {
+              Sid: "WriteTraces",
+              Effect: "Allow",
+              Action: ["s3:PutObject"],
+              Resource: `${tracesArn}/*`,
+            },
+          ],
+        }),
+      ),
   });
 
   return { workloadRole };

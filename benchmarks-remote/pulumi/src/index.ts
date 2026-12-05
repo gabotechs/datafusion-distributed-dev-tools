@@ -7,6 +7,7 @@ export const clusterName = foundation.clusterName;
 export const region = foundation.region;
 export const datasetBucketName = foundation.datasetBucketName;
 export const resultsBucketName = foundation.resultsBucketName;
+export const tracesBucketName = foundation.tracesBucketName;
 export const repositoryUrls = foundation.repositoryUrls;
 export const imageBuilderProjectName = foundation.imageBuilderProjectName;
 export const benchmarkInstanceType = foundation.benchmarkInstanceType;

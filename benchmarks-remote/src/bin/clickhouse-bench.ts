@@ -116,7 +116,6 @@ export class ClickHouseRunner implements BenchmarkRunner {
       rowCount: summary.result_rows,
       plan: "",
       elapsed: summary.elapsed_ns / 1e6,
-      tasks: 0,
     };
   }
 

@@ -124,7 +124,24 @@ test("keeps result writes out of all cluster roles", async () => {
   );
   assert.ok(rolePolicies.length > 0);
   for (const resource of rolePolicies) {
-    assert.doesNotMatch(String(resource.inputs.policy), /s3:PutObject/);
+    const policy = JSON.parse(String(resource.inputs.policy)) as {
+      Statement: Array<{
+        Action: string | string[];
+        Resource: string | string[];
+      }>;
+    };
+    for (const statement of policy.Statement) {
+      const actions = Array.isArray(statement.Action)
+        ? statement.Action
+        : [statement.Action];
+      if (!actions.includes("s3:PutObject")) continue;
+      const targets = Array.isArray(statement.Resource)
+        ? statement.Resource
+        : [statement.Resource];
+      for (const target of targets) {
+        assert.match(target, /^arn:aws:s3:::benchmark-traces-/);
+      }
+    }
   }
 });
 

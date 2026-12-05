@@ -11,12 +11,11 @@ export interface TableSpec {
 export interface ExecuteQueryResult {
   rowCount: number;
   plan: string;
+  elapsed: number;
+
+  // DF-specific
   /** A single-line plan dump for `dfd plan`, when the engine provides one. */
   planDump?: string;
-  elapsed: number;
-  tasks: number;
-  statsQErrorP50?: number;
-  statsQErrorP95?: number;
 }
 
 export interface BenchmarkRunner {
@@ -30,7 +29,7 @@ export interface BenchmarkRunner {
 
   createTables(s3Paths: TableSpec[]): Promise<void>;
 
-  executeQuery(query: string): Promise<ExecuteQueryResult>;
+  executeQuery(query: string, queryId?: string): Promise<ExecuteQueryResult>;
 }
 
 export function splitViewQuery(

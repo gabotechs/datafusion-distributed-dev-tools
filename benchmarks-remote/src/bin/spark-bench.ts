@@ -44,7 +44,6 @@ export class SparkRunner implements BenchmarkRunner {
       rowCount: response.count,
       plan: "",
       elapsed: response.elapsed_ms,
-      tasks: 0,
     };
   }
 
