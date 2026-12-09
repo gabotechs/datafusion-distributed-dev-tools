@@ -56,6 +56,7 @@ export function renderControllerSetup(args: ControllerSetupArguments): string {
     ARTIFACT_BUCKET_NAME: args.artifactBucketName,
     AUTHORIZED_GITHUB_LOGINS: config.authorizedGithubLogins.join(","),
     AWS_REGION: config.region,
+    BENCHMARK_AVAILABILITY_ZONE: config.benchmarkAvailabilityZone,
     CARGO_ZIGBUILD_VERSION: controllerToolVersions.cargoZigbuild,
     DATASET_BUCKET_NAME: config.datasetBucketName,
     EKS_CLUSTER_NAME: config.clusterName,

@@ -5,6 +5,7 @@ const foundation = createFoundation(loadFoundationConfig());
 
 export const clusterName = foundation.clusterName;
 export const region = foundation.region;
+export const benchmarkAvailabilityZone = foundation.benchmarkAvailabilityZone;
 export const datasetBucketName = foundation.datasetBucketName;
 export const resultsBucketName = foundation.resultsBucketName;
 export const tracesBucketName = foundation.tracesBucketName;

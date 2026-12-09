@@ -23,6 +23,7 @@ function testConfig(): ControllerConfig {
     controllerInstanceType: "c7i.4xlarge",
     controllerVolumeSizeGiB: 500,
     clusterName: "human-managed-benchmark-cluster",
+    benchmarkAvailabilityZone: "us-east-1a",
     datasetBucketName: "human-managed-datasets",
     benchmarkWorkloadRoleArn:
       "arn:aws:iam::123456789012:role/benchmark-workload-role",
@@ -154,6 +155,7 @@ test("deploys every controller archive through Systems Manager", () => {
   assert.match(commands, /controller\/install-release/);
   assert.match(commands, /https:\/\/example\.invalid\/repository\.git/);
   assert.match(commands, /'maintainer'/);
+  assert.match(commands, /"benchmarkAvailabilityZone":"us-east-1a"/);
   assert.match(commands, /systemctl is-active --quiet datafusion-pr-bot/);
 });
 

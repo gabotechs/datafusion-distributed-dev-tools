@@ -60,6 +60,8 @@ test("keeps the shared release installer valid", () => {
   assert.match(script, /\^AUTHORIZED_GITHUB_LOGINS=/);
   assert.match(script, /sed --in-place/);
   assert.match(script, /chmod 0600 "\$\{controller_environment\}"/);
+  assert.match(script, /foundation-outputs\.json/);
+  assert.match(script, /chmod 0600 "\$\{foundation_outputs\}"/);
 });
 
 test("isolates the shared harness build from controller credentials", () => {

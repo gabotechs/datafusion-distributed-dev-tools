@@ -5,6 +5,7 @@ export function testConfig(): FoundationConfig {
     namePrefix: "df-bench",
     region: "eu-west-1",
     availabilityZones: ["eu-west-1a", "eu-west-1b"],
+    benchmarkAvailabilityZone: "eu-west-1a",
     vpcCidr: "10.42.0.0/16",
     subnetCidrs: {
       public: ["10.42.0.0/24", "10.42.1.0/24"],

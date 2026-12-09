@@ -19,6 +19,7 @@ export interface FoundationConfig {
   namePrefix: string;
   region: string;
   availabilityZones: [string, string];
+  benchmarkAvailabilityZone: string;
   vpcCidr: string;
   subnetCidrs: SubnetCidrs;
   benchmarkInstanceType: string;
@@ -77,6 +78,11 @@ export function validateFoundationConfig(
   }
 
   requirePair("availabilityZones", config.availabilityZones);
+  if (!config.availabilityZones.includes(config.benchmarkAvailabilityZone)) {
+    throw new Error(
+      "benchmarkAvailabilityZone must be one of availabilityZones",
+    );
+  }
   requirePair("subnetCidrs.public", config.subnetCidrs.public);
   requirePair("subnetCidrs.private", config.subnetCidrs.private);
 
@@ -107,13 +113,16 @@ export function validateFoundationConfig(
 export function loadFoundationConfig(): FoundationConfig {
   const config = new pulumi.Config();
   const awsConfig = new pulumi.Config("aws");
+  const availabilityZones = requirePair(
+    "availabilityZones",
+    config.requireObject<string[]>("availabilityZones"),
+  );
   return validateFoundationConfig({
     namePrefix: config.get("namePrefix") ?? "datafusion-bench",
     region: awsConfig.require("region"),
-    availabilityZones: requirePair(
-      "availabilityZones",
-      config.requireObject<string[]>("availabilityZones"),
-    ),
+    availabilityZones,
+    benchmarkAvailabilityZone:
+      config.get("benchmarkAvailabilityZone") ?? availabilityZones[0],
     vpcCidr: config.get("vpcCidr") ?? "10.42.0.0/16",
     subnetCidrs: {
       public: requirePair(

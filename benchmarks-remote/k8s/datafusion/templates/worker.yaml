@@ -21,6 +21,9 @@ spec:
       nodeSelector:
         karpenter.sh/nodepool: general-purpose
         node.kubernetes.io/instance-type: {{ .Values.worker.instanceType | quote }}
+        {{- if .Values.availabilityZone }}
+        topology.kubernetes.io/zone: {{ .Values.availabilityZone | quote }}
+        {{- end }}
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
