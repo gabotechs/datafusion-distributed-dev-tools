@@ -15,6 +15,7 @@ export interface ControllerConfig {
   controllerInstanceType: string;
   controllerVolumeSizeGiB: number;
   clusterName: string;
+  benchmarkAvailabilityZone: string;
   datasetBucketName: string;
   benchmarkWorkloadRoleArn: string;
   githubRepository: string;
@@ -88,6 +89,7 @@ export function loadControllerConfig(): ControllerConfig {
       config.get("controllerInstanceType") ?? "c7i.4xlarge",
     controllerVolumeSizeGiB: config.getNumber("controllerVolumeSizeGiB") ?? 500,
     clusterName: config.require("clusterName"),
+    benchmarkAvailabilityZone: config.require("benchmarkAvailabilityZone"),
     datasetBucketName: config.require("datasetBucketName"),
     benchmarkWorkloadRoleArn: config.require("benchmarkWorkloadRoleArn"),
     githubRepository: config.require("githubRepository"),

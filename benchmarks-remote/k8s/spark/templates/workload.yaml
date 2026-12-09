@@ -34,6 +34,9 @@ spec:
       nodeSelector:
         karpenter.sh/nodepool: general-purpose
         node.kubernetes.io/instance-type: {{ .Values.coordinatorInstanceType | quote }}
+        {{- if .Values.availabilityZone }}
+        topology.kubernetes.io/zone: {{ .Values.availabilityZone | quote }}
+        {{- end }}
       containers:
         - name: master
           image: {{ required "image is required" .Values.image | quote }}
@@ -88,6 +91,9 @@ spec:
       nodeSelector:
         karpenter.sh/nodepool: general-purpose
         node.kubernetes.io/instance-type: {{ .Values.workerInstanceType | quote }}
+        {{- if .Values.availabilityZone }}
+        topology.kubernetes.io/zone: {{ .Values.availabilityZone | quote }}
+        {{- end }}
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

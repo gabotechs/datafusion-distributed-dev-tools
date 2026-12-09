@@ -15,6 +15,15 @@ test("requires two distinct availability zones", () => {
   assert.throws(() => validateFoundationConfig(config), /must be distinct/);
 });
 
+test("requires benchmarkAvailabilityZone to be one of availabilityZones", () => {
+  const config = testConfig();
+  config.benchmarkAvailabilityZone = "eu-west-1c";
+  assert.throws(
+    () => validateFoundationConfig(config),
+    /benchmarkAvailabilityZone must be one of availabilityZones/,
+  );
+});
+
 test("requires a positive benchmark node limit", () => {
   const config = testConfig();
   config.benchmarkNodeCount = 0;

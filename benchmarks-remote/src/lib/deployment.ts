@@ -37,6 +37,7 @@ export class Deployment extends Environment {
   readonly name: string;
   readonly nodes: string;
   readonly instance: string;
+  readonly availabilityZone: string;
 
   constructor(
     readonly engine: Engine,
@@ -61,6 +62,7 @@ export class Deployment extends Environment {
       "instance-type",
       flags["instance-type"] ? undefined : this.output("benchmarkInstanceType"),
     );
+    this.availabilityZone = this.output("benchmarkAvailabilityZone");
     this.credentials();
     this.ensureKubeconfig();
   }
@@ -84,10 +86,10 @@ export class Deployment extends Environment {
       // other persistent engine deployments, can take well over 25 minutes
       // even when every node ultimately comes up healthy.
       "45m",
-      ...Object.entries(settings).flatMap(([key, value]) => [
-        "--set-string",
-        `${key}=${value}`,
-      ]),
+      ...Object.entries({
+        availabilityZone: this.availabilityZone,
+        ...settings,
+      }).flatMap(([key, value]) => ["--set-string", `${key}=${value}`]),
     ]);
     console.log(
       `Deployed ${this.name}; it will remain running until npm run ${this.engine}-destroy`,

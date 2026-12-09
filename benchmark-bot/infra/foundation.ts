@@ -68,11 +68,20 @@ export function createControllerInfrastructure(config: ControllerConfig) {
     profile: identity.profile,
     identityDependencies: [identity.policy, identity.ssmAttachment],
   });
+  const foundationOutputsJson = artifactBucket.id.apply((artifactBucketName) =>
+    JSON.stringify({
+      clusterName: config.clusterName,
+      benchmarkAvailabilityZone: config.benchmarkAvailabilityZone,
+      datasetBucketName: config.datasetBucketName,
+      artifactBucketName,
+    }),
+  );
   const deployment = deployControllerApplication(
     controller,
     application,
     config.sourceRepositoryUrl,
     config.authorizedGithubLogins,
+    foundationOutputsJson,
     [identity.policy, identity.ssmAttachment],
   );
   return {

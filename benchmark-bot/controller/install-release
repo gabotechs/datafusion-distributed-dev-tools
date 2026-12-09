@@ -4,6 +4,7 @@ set -euo pipefail
 archive=${1:?application archive is required}
 repository_url=${2:?source repository URL is required}
 authorized_github_logins=${3:?authorized GitHub logins are required}
+foundation_outputs_json=${4:-}
 [[ -f ${archive} ]] || { echo "Application archive does not exist" >&2; exit 2; }
 unzip -tq "${archive}"
 
@@ -65,6 +66,13 @@ if [[ -f ${controller_environment} ]]; then
     "${controller_environment}"
   chown benchmark-bot:benchmark-bot "${controller_environment}"
   chmod 0600 "${controller_environment}"
+fi
+
+if [[ -n ${foundation_outputs_json} ]]; then
+  foundation_outputs=/var/lib/datafusion-pr-bot/foundation-outputs.json
+  printf '%s\n' "${foundation_outputs_json}" > "${foundation_outputs}"
+  chown benchmark-bot:benchmark-bot "${foundation_outputs}"
+  chmod 0600 "${foundation_outputs}"
 fi
 
 if systemctl cat datafusion-pr-bot.service >/dev/null 2>&1; then

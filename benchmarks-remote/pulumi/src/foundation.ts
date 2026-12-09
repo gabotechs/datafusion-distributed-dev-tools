@@ -11,6 +11,7 @@ import { createStorage } from "./storage";
 export interface FoundationOutputs {
   clusterName: pulumi.Output<string>;
   region: string;
+  benchmarkAvailabilityZone: string;
   datasetBucketName: pulumi.Output<string>;
   resultsBucketName: pulumi.Output<string>;
   tracesBucketName: pulumi.Output<string>;
@@ -32,6 +33,7 @@ export function createFoundation(config: FoundationConfig): FoundationOutputs {
   return {
     clusterName: cluster.cluster.name,
     region: config.region,
+    benchmarkAvailabilityZone: config.benchmarkAvailabilityZone,
     datasetBucketName: storage.datasetBucket.bucket,
     resultsBucketName: storage.resultsBucket.bucket,
     tracesBucketName: storage.tracesBucket.bucket,

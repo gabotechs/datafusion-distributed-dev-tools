@@ -32,6 +32,9 @@ spec:
       nodeSelector:
         karpenter.sh/nodepool: general-purpose
         node.kubernetes.io/instance-type: {{ .Values.coordinatorInstanceType | quote }}
+        {{- if .Values.availabilityZone }}
+        topology.kubernetes.io/zone: {{ .Values.availabilityZone | quote }}
+        {{- end }}
       initContainers:
         - name: download-binaries
           image: {{ .Values.artifactImage | quote }}
@@ -101,6 +104,9 @@ spec:
       nodeSelector:
         karpenter.sh/nodepool: general-purpose
         node.kubernetes.io/instance-type: {{ .Values.workerInstanceType | quote }}
+        {{- if .Values.availabilityZone }}
+        topology.kubernetes.io/zone: {{ .Values.availabilityZone | quote }}
+        {{- end }}
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

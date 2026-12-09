@@ -24,6 +24,7 @@ function fixture() {
     outputs,
     JSON.stringify({
       clusterName: "test-cluster",
+      benchmarkAvailabilityZone: "us-east-1a",
       datasetBucketName: "test-datasets",
       benchmarkNodeCount: 12,
       benchmarkInstanceType: "c5n.2xlarge",
@@ -304,6 +305,7 @@ test("all engine charts deploy through the TypeScript CLI", () => {
       assert.ok(helm.args.includes(`benchmark-${engine}`));
       assert.ok(helm.args.includes("workerReplicas=12"));
       assert.ok(helm.args.includes("workerInstanceType=c5n.2xlarge"));
+      assert.ok(helm.args.includes("availabilityZone=us-east-1a"));
       assert.equal(
         helm.args.includes("coordinatorInstanceType=m6i.large"),
         engine !== "clickhouse",
