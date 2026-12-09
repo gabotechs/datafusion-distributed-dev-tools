@@ -145,3 +145,72 @@ test("discovers remote table directories when benchmark data is not stored local
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("runs query iterations in round-robin order while preserving canonical result order", async (context) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "benchmark-round-robin-"));
+  const queries = path.join(root, "tpch", "queries");
+  fs.mkdirSync(queries, { recursive: true });
+  for (const id of ["q1", "q2", "q3"]) {
+    fs.writeFileSync(path.join(queries, `${id}.sql`), `select '${id}'`);
+  }
+  const restorePath = installFakeKubectl(root);
+  context.mock.method(
+    S3Client.prototype,
+    "send",
+    async (command: { input: { Prefix: string } }) =>
+      command.input.Prefix === "tpch/sf1/"
+        ? { CommonPrefixes: [{ Prefix: "tpch/sf1/table/" }] }
+        : { Contents: [{ Key: "tpch/sf1/table/1.parquet" }] },
+  );
+
+  const executed: string[] = [];
+  const runner: BenchmarkRunner = {
+    deployment: "deployment",
+    resultName: "test",
+    options: options(root, { iterations: 3, warmup: true }),
+    async createTables(): Promise<void> {},
+    async executeQuery(
+      _sql: string,
+      queryId?: string,
+    ): Promise<ExecuteQueryResult> {
+      executed.push(queryId ?? "");
+      return { elapsed: 10, plan: "", rowCount: 1 };
+    },
+  };
+
+  try {
+    await runEngineBenchmark(runner);
+    assert.deepEqual(executed, [
+      "q1-warmup",
+      "q2-warmup",
+      "q3-warmup",
+      "q1",
+      "q2",
+      "q3",
+      "q1",
+      "q2",
+      "q3",
+      "q1",
+      "q2",
+      "q3",
+    ]);
+    const manifest = JSON.parse(
+      fs.readFileSync(
+        path.join(
+          root,
+          "tpch",
+          "sf1",
+          ".results-remote",
+          "test",
+          ".run",
+          "manifest.json",
+        ),
+        "utf8",
+      ),
+    ) as { queryIds: string[] };
+    assert.deepEqual(manifest.queryIds, ["q1", "q2", "q3"]);
+  } finally {
+    restorePath();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
