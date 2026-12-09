@@ -370,44 +370,57 @@ export async function runEngineBenchmark(
       }
       await runner.createTables(tableSpecs);
 
-      for (const { id, sql } of availableQueries) {
-        if (selectedQueries.length > 0 && !selectedQueries.includes(id)) {
-          continue;
-        }
-
-        const result = new BenchResult(
-          dataset,
-          runner.resultName,
+      const states = availableQueries
+        .filter(
+          ({ id }) =>
+            selectedQueries.length === 0 || selectedQueries.includes(id),
+        )
+        .map(({ id, sql }) => ({
           id,
-          options.testdataRoot,
-        );
+          sql,
+          result: new BenchResult(
+            dataset,
+            runner.resultName,
+            id,
+            options.testdataRoot,
+          ),
+          elapsedMs: 0,
+          failed: false,
+        }));
 
-        if (warmup) {
-          console.error(`Warming up query ${id}...`);
+      if (warmup) {
+        for (const state of states) {
+          console.error(`Warming up query ${state.id}...`);
           try {
-            await runner.executeQuery(sql, `${id}-warmup`);
+            await runner.executeQuery(state.sql, `${state.id}-warmup`);
           } catch (error: unknown) {
-            result.iterations.push(failedIteration(error));
-            console.error(`Query ${id} failed: ${errorMessage(error)}`);
-            benchmarkRun.results.push(result);
-            continue;
+            state.result.iterations.push(failedIteration(error));
+            state.failed = true;
+            console.error(`Query ${state.id} failed: ${errorMessage(error)}`);
           }
         }
+      }
 
-        const queryStarted = performance.now();
-        let iteration = 0;
-        while (
-          iteration < iterations ||
-          performance.now() - queryStarted < timeSecs * 1000
-        ) {
+      for (;;) {
+        const remaining = states.filter(
+          (state) =>
+            !state.failed &&
+            (state.result.iterations.length < iterations ||
+              state.elapsedMs < timeSecs * 1000),
+        );
+        if (remaining.length === 0) break;
+        for (const state of remaining) {
+          const iterStarted = performance.now();
           let response;
           try {
-            response = await runner.executeQuery(sql, id);
+            response = await runner.executeQuery(state.sql, state.id);
           } catch (error: unknown) {
-            result.iterations.push(failedIteration(error));
-            console.error(`Query ${id} failed: ${errorMessage(error)}`);
-            break;
+            state.result.iterations.push(failedIteration(error));
+            state.failed = true;
+            console.error(`Query ${state.id} failed: ${errorMessage(error)}`);
+            continue;
           }
+          state.elapsedMs += performance.now() - iterStarted;
 
           if (debug) {
             console.error(response.plan);
@@ -421,22 +434,22 @@ export async function runEngineBenchmark(
               );
             }
           }
-          const recorded: QueryIter = {
+          const iteration = state.result.iterations.length;
+          state.result.iterations.push({
             elapsed: response.elapsed,
             rowCount: response.rowCount,
             plan: response.plan,
             tasks: 0,
-          };
-          result.iterations.push(recorded);
-
+          });
           console.error(
-            `Query ${id} iteration ${iteration} took ${Math.round(response.elapsed)} ms and returned ${response.rowCount} rows`,
+            `Query ${state.id} iteration ${iteration} took ${Math.round(response.elapsed)} ms and returned ${response.rowCount} rows`,
           );
-          iteration += 1;
         }
+      }
 
-        console.error(`Query ${id} min time: ${result.min()} ms`);
-        benchmarkRun.results.push(result);
+      for (const state of states) {
+        console.error(`Query ${state.id} min time: ${state.result.min()} ms`);
+        benchmarkRun.results.push(state.result);
       }
 
       const previous = options.compare ? benchmarkRun.loadPrevious() : null;
