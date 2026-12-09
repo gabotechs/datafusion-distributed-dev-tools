@@ -146,3 +146,27 @@ test("does not report an average task count without a successful iteration", () 
 
   assert.equal(value.averageTasks(), undefined);
 });
+
+test("uses the minimum successful iteration time for comparisons", () => {
+  const base = new BenchResult("tpch/sf1", "base", "q1");
+  base.iterations.push(
+    { elapsed: 100, plan: "", rowCount: 1, tasks: 0 },
+    { elapsed: 200, plan: "", rowCount: 1, tasks: 0 },
+    { elapsed: 300, plan: "", rowCount: 1, tasks: 0 },
+  );
+  const head = new BenchResult("tpch/sf1", "head", "q1");
+  head.iterations.push(
+    { elapsed: 90, plan: "", rowCount: 1, tasks: 0 },
+    { elapsed: 500, plan: "", rowCount: 1, tasks: 0 },
+    { elapsed: 600, plan: "", rowCount: 1, tasks: 0 },
+  );
+
+  assert.equal(base.min(), 100);
+  assert.equal(head.min(), 90);
+  assert.equal(base.representativeTime(), 100);
+  assert.equal(head.representativeTime(), 90);
+  assert.match(
+    head.comparison(base),
+    /prev= 100 ms, new=  90 ms, diff=1\.11 faster/,
+  );
+});
