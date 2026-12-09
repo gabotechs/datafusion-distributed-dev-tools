@@ -435,7 +435,7 @@ export async function runEngineBenchmark(
           iteration += 1;
         }
 
-        console.error(`Query ${id} p50 time: ${result.p50()} ms`);
+        console.error(`Query ${id} min time: ${result.min()} ms`);
         benchmarkRun.results.push(result);
       }
 

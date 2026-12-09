@@ -368,6 +368,16 @@ export class BenchResult {
     this.id = id;
   }
 
+  min(): number {
+    const values = this.iterations
+      .filter((iteration) => !iteration.error)
+      .map((iteration) => iteration.elapsed);
+    if (values.length === 0) {
+      return 0;
+    }
+    return Math.round(Math.min(...values));
+  }
+
   p50(): number {
     const values = this.iterations
       .filter((iteration) => !iteration.error)
@@ -395,7 +405,7 @@ export class BenchResult {
     if (this.iterations.some((iteration) => iteration.error)) {
       return undefined;
     }
-    return this.p50();
+    return this.min();
   }
 
   averageTasks(): number | undefined {
@@ -422,23 +432,23 @@ export class BenchResult {
       return `${this.id}: Previously failed, and now also failed ❌: ${summarizeError(newError)}`;
     }
 
-    const p50Prev = prevQuery.p50();
-    const p50 = this.p50();
+    const minPrev = prevQuery.min();
+    const min = this.min();
 
     let factor: number;
     let tag: string;
     let emoji: string;
-    if (p50 < p50Prev) {
-      factor = p50Prev / p50;
+    if (min < minPrev) {
+      factor = minPrev / min;
       tag = "faster";
       emoji = factor >= QUERY_HIGHLIGHT_THRESHOLD ? "✅" : "✔";
     } else {
-      factor = p50 / p50Prev;
+      factor = min / minPrev;
       tag = "slower";
       emoji = factor >= QUERY_HIGHLIGHT_THRESHOLD ? "❌" : "✖";
     }
 
-    return `${this.id.padStart(8)}: prev=${p50Prev.toString().padStart(4)} ms, new=${p50.toString().padStart(4)} ms, diff=${factor.toFixed(2)} ${tag} ${emoji}`;
+    return `${this.id.padStart(8)}: prev=${minPrev.toString().padStart(4)} ms, new=${min.toString().padStart(4)} ms, diff=${factor.toFixed(2)} ${tag} ${emoji}`;
   }
 
   store(): void {
